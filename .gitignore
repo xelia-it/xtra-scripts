@@ -1,0 +1,14 @@
+# Linux: file temporanei e cestino
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+
+# Emacs
+*~
+\#*\#
+.\#*
+*.elc
+auto-save-list/
+.emacs.desktop
+.emacs.desktop.lock
