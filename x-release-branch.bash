@@ -12,6 +12,9 @@
 
 set -e
 
+# Colors and icons are initialized by sourced helper libraries.
+# shellcheck disable=SC2154
+
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 source "$SOURCE_DIR/_colors.bash"
 source "$SOURCE_DIR/_commons.bash"
@@ -67,11 +70,11 @@ function check_clean_working_tree() {
 function get_last_git_version() {
     # Check git version
     local git_describe
-    if ! git_describe=`git describe --match 'ver[0-9]*' --first-parent --dirty --long 2> /dev/null`; then
+    if ! git_describe=$(git describe --match 'ver[0-9]*' --first-parent --dirty --long 2> /dev/null); then
         debug_message "No previous tag found: create the first tag"
         is_first_version=true
     else
-        git_version=`echo "$git_describe" | sed -e 's|^ver||' -e 's|-|.|g'`
+        git_version=$(echo "$git_describe" | sed -e 's|^ver||' -e 's|-|.|g')
         if [ -z "$git_version" ]; then
             is_first_version=true
         else
@@ -86,7 +89,7 @@ function get_last_git_version() {
 
 function check_version_to_update() {
     # Check current branch
-    current_branch=`git rev-parse --abbrev-ref HEAD`
+    current_branch=$(git rev-parse --abbrev-ref HEAD)
 
     debug_message "Current branch: $color_bright_white$current_branch$color_reset"
 
@@ -116,9 +119,9 @@ function calculate_new_tags() {
     debug_message "Git short version: $color_bright_white$git_short_version$color_reset"
     debug_message "Is first version?: $color_bright_white$is_first_version$color_reset"
 
-    major=`echo "$git_short_version" | cut -d. -f1`
-    minor=`echo "$git_short_version" | cut -d. -f2`
-    patch=`echo "$git_short_version" | cut -d. -f3`
+    major=$(echo "$git_short_version" | cut -d. -f1)
+    minor=$(echo "$git_short_version" | cut -d. -f2)
+    patch=$(echo "$git_short_version" | cut -d. -f3)
 
     local new_major
     local new_minor
@@ -126,23 +129,23 @@ function calculate_new_tags() {
     if [ "$add_develop_tag" == true ]; then
         if [ "$is_first_version" == true ]; then
             if [ "$ask_to_update_major" == true ]; then
-                new_major=`expr $major + 1`
+                new_major=$((major + 1))
             else
                 new_major=0
             fi
             new_minor=0
         elif [ "$ask_to_update_major" == true ]; then
-            new_major=`expr $major + 1`
+            new_major=$((major + 1))
             new_minor=0
         else
             new_major=$major
-            new_minor=`expr $minor + 1`
+            new_minor=$((minor + 1))
         fi
         new_dev_tag="ver$new_major.$new_minor.0"
     fi
 
     cur_rel_tag="rel$major.$minor.$patch"
-    local new_patch=`expr $patch + 1`
+    local new_patch=$((patch + 1))
     new_rel_tag="ver$major.$minor.$new_patch"
     new_rel_branch="release/v$major.$minor"
 

@@ -4,6 +4,9 @@
 # UTF-8 icons
 # ------------------------------------------------------------------------------
 
+# These constants are consumed by scripts that source this library.
+# shellcheck disable=SC2034
+
 icon_check_mark=$'\U2713'
 icon_cross_mark=$'\U2717'
 icon_heavy_right_pointing_angle=$'\U2771'

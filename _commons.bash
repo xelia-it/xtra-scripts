@@ -4,6 +4,9 @@
 # Shared helpers
 # ------------------------------------------------------------------------------
 
+# Colors and icons are initialized by sourced helper libraries.
+# shellcheck disable=SC2154
+
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 source "$SOURCE_DIR/_colors.bash"
 source "$SOURCE_DIR/_icons.bash"
@@ -136,8 +139,9 @@ function x_handle_getopts_error() {
 # Returns the current script folder.
 #
 function x_script_folder() {
-    local folder="$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
-    echo ${folder}
+    local folder
+    folder=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)
+    echo "$folder"
 }
 
 # x_script_filename()
@@ -145,8 +149,9 @@ function x_script_folder() {
 # Returns the base name of the script.
 #
 function x_script_filename() {
-    local filename=`basename $0`
-    echo ${filename}
+    local filename
+    filename=$(basename -- "$0")
+    echo "$filename"
 }
 
 # x_string_remove_pattern($original, $pattern)

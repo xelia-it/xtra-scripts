@@ -11,6 +11,9 @@
 
 set -e
 
+# Colors and settings are initialized by sourced helper libraries.
+# shellcheck disable=SC2154
+
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 source "$SOURCE_DIR/_colors.bash"
 source "$SOURCE_DIR/_commons.bash"
@@ -24,8 +27,8 @@ x_print_title "Doctor"
 # External tools required by every script
 commands=(git which sed grep sort uniq)
 
-# Extra tools required by specific scripts only ("tool:script" pairs)
-optional_commands=(
+# Additional tools required by specific scripts ("tool:script" pairs)
+script_commands=(
     "pg_dump:x-backup-rails-app.bash"
     "psql:x-restore-rails-app.bash"
     "tar:x-backup-rails-app.bash, x-restore-rails-app.bash"
@@ -51,7 +54,8 @@ function usage() {
 }
 
 function show_package_info() {
-    local xelia_scripts_folder=$(x_script_folder)
+    local xelia_scripts_folder
+    xelia_scripts_folder=$(x_script_folder)
     local xelia_scripts_version
     if ! xelia_scripts_version=$(git --git-dir="${xelia_scripts_folder}/.git" describe --first-parent --abbrev=0 2>/dev/null); then
         xelia_scripts_version=$(git --git-dir="${xelia_scripts_folder}/.git" rev-parse --short HEAD)
@@ -73,7 +77,8 @@ function show_user_folders() {
 }
 
 function show_projects_info() {
-    local projects_folder=$(x_read_config "projects_folder" "$HOME/Projects/")
+    local projects_folder
+    projects_folder=$(x_read_config "projects_folder" "$HOME/Projects/")
     x_print_subtitle "Projects:"
     printf '%s\n' "   Root folder:   ${color_white}${projects_folder}${color_reset}"
     echo
@@ -95,25 +100,32 @@ function print_tool_status() {
         status="MISSING"
     fi
     printf '%s  %-15s%-10s%s\n' "${color}${icon}${color_reset}" "$tool" "$status" "$extra"
+    [ "$status" = "FOUND" ]
 }
 
 function show_external_tools() {
     x_print_subtitle "External tools:"
-    local idx
+    local idx missing_required=false
     for idx in "${!commands[@]}"; do
-        print_tool_status "${commands[idx]}"
+        if ! print_tool_status "${commands[idx]}"; then
+            missing_required=true
+        fi
     done
     echo
+    [ "$missing_required" = false ]
 }
 
-function show_optional_tools() {
-    x_print_subtitle "Extra tools (only needed by specific scripts):"
-    local entry tool script
-    for entry in "${optional_commands[@]}"; do
+function show_script_tools() {
+    x_print_subtitle "Script-specific tools:"
+    local entry tool script missing_required=false
+    for entry in "${script_commands[@]}"; do
         tool="${entry%%:*}"
         script="${entry#*:}"
-        print_tool_status "$tool" "(${script})"
+        if ! print_tool_status "$tool" "(${script})"; then
+            missing_required=true
+        fi
     done
+    [ "$missing_required" = false ]
 }
 
 # ------------------------------------------------------------------------------
@@ -141,8 +153,14 @@ function main() {
     show_package_info
     show_user_folders
     show_projects_info
-    show_external_tools
-    show_optional_tools
+    local status=0
+    if ! show_external_tools; then
+        status=1
+    fi
+    if ! show_script_tools; then
+        status=1
+    fi
+    return "$status"
 }
 
 main "$@"

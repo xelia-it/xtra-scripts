@@ -11,6 +11,9 @@
 
 set -e
 
+# Colors and icons are initialized by sourced helper libraries.
+# shellcheck disable=SC2154
+
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 source "$SOURCE_DIR/_colors.bash"
 source "$SOURCE_DIR/_commons.bash"
@@ -41,7 +44,6 @@ function usage() {
 function check_git_repo() {
     if ! git rev-parse --git-dir > /dev/null 2>&1; then
         x_fail "Not a Git repo"
-        exit 1
     fi
 }
 
@@ -65,11 +67,13 @@ function show_repo_info() {
     git count-objects -vH
     echo
 
-    local remote_count=$(git branch -r | wc -l)
+    local remote_count
+    remote_count=$(git branch -r | wc -l)
     x_print_info "Remote branches: ${remote_count}"
     echo
 
-    local local_count=$(git branch | wc -l)
+    local local_count
+    local_count=$(git branch | wc -l)
     x_print_info "Local branches: ${local_count}"
     echo
     git branch --list
@@ -77,13 +81,15 @@ function show_repo_info() {
 
     x_print_info "Repository status:"
     echo
-    git status --short
-    if [ $? -eq 0 ] && [ -z "$(git status --short)" ]; then
-        x_print_success "Working tree clean"
+    if git status --short; then
+        if [ -z "$(git status --short)" ]; then
+            x_print_success "Working tree clean"
+        fi
     fi
     echo
 
-    local unpushed=$(git log --oneline @{u}.. 2>/dev/null | wc -l || echo 0)
+    local unpushed
+    unpushed=$(git log --oneline '@{u}..' 2>/dev/null | wc -l)
     x_print_info "Commits to push: ${unpushed} commit(s)"
     echo
 

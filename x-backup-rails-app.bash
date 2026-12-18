@@ -11,6 +11,9 @@
 
 set -e
 
+# Colors are initialized by a sourced helper library.
+# shellcheck disable=SC2154
+
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 source "$SOURCE_DIR/_colors.bash"
 source "$SOURCE_DIR/_commons.bash"
@@ -30,7 +33,6 @@ hostname="$(hostname)"
 timestamp="$(date --utc +%Y%m%d%H%M%S)"
 db_filename="${timestamp}-${hostname}-backup-db"
 storage_filename="${timestamp}-${hostname}-backup-storage"
-verbose=false
 
 # ------------------------------------------------------------------------------
 # Functions
@@ -40,7 +42,7 @@ function usage() {
     echo "    $(basename "$0") [-b <backup folder>]"
     echo "    -r <rails folder>"
     echo "    -d <db name> -u <db username> [-p <db password>]"
-    echo "    [-v] [-h | -? | --help]"
+    echo "    [-h | -? | --help]"
     echo
     echo "If -p is omitted, the PGPASSWORD env var is used if set, otherwise the"
     echo "password is asked interactively."
@@ -125,7 +127,7 @@ function do_backup() {
 
 function main() {
     x_handle_help_option "$@"
-    while getopts ":b:r:d:u:p:hv?" arg ; do
+    while getopts ":b:r:d:u:p:h?" arg ; do
         case $arg in
             b)
                 backup_folder=${OPTARG}
@@ -141,9 +143,6 @@ function main() {
                 ;;
             p)
                 db_password=${OPTARG}
-                ;;
-            v)
-                verbose=true
                 ;;
             h)
                 usage

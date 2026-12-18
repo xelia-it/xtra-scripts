@@ -4,6 +4,9 @@
 # ANSI colors
 # ------------------------------------------------------------------------------
 
+# These constants are consumed by scripts that source this library.
+# shellcheck disable=SC2034
+
 color_reset=$'\033[0m'
 
 color_black=$'\033[30m'

@@ -9,6 +9,9 @@
 # user@host, current folder and current Git branch.
 # ------------------------------------------------------------------------------
 
+# Icon constants are initialized by a sourced helper library.
+# shellcheck disable=SC2154
+
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 source "$SOURCE_DIR/_icons.bash"
 

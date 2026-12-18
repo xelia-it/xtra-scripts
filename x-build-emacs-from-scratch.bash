@@ -11,6 +11,9 @@
 
 set -e
 
+# Colors are initialized by a sourced helper library.
+# shellcheck disable=SC2154
+
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 source "$SOURCE_DIR/_colors.bash"
 source "$SOURCE_DIR/_commons.bash"
@@ -53,8 +56,9 @@ function check_emacs_source() {
         x_fail "this folder seems not contain Emacs sources"
     fi
 
-    local num_of_emacs_words=`grep "GNU Emacs" .gitignore | wc -l`
-    if [ $num_of_emacs_words -eq 0 ]; then
+    local num_of_emacs_words
+    num_of_emacs_words=$(grep -c "GNU Emacs" .gitignore)
+    if [ "$num_of_emacs_words" -eq 0 ]; then
         x_fail "this folder seems not contain Emacs sources"
     fi
 
@@ -105,7 +109,7 @@ function build_emacs() {
     x_print_success "Configuration done"
     echo
 
-    make -j$(nproc) VERBOSE=1
+    make -j"$(nproc)" VERBOSE=1
 
     echo
     x_print_success "Build complete"

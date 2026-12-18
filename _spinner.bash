@@ -4,6 +4,9 @@
 # Spinner
 # ------------------------------------------------------------------------------
 
+# Colors and icons are initialized by sourced helper libraries.
+# shellcheck disable=SC2154
+
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 if ! declare -F x_fail >/dev/null; then
     source "$SOURCE_DIR/_commons.bash"
@@ -92,12 +95,12 @@ function __spinner() {
             do
                 printf '\b%s' "$color_white"
 
-                idx=$(($idx + 1))
+                idx=$((idx + 1))
                 if [ $idx -gt $num_icons ]; then
                     idx=1
                 fi
                 printf '%s%s' "${icons[$idx]}" "$color_reset"
-                sleep $delay
+                sleep "$delay"
             done
             ;;
         stop)
@@ -105,7 +108,7 @@ function __spinner() {
                 x_fail "Spinner is not running"
             fi
 
-            kill $3 > /dev/null 2>&1
+            kill "$3" > /dev/null 2>&1
 
             # Set cursor as normal (visible)
             tput cnorm

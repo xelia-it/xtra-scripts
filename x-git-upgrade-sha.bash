@@ -20,6 +20,9 @@
 
 set -eo pipefail
 
+# Colors and icons are initialized by sourced helper libraries.
+# shellcheck disable=SC2154
+
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 source "$SOURCE_DIR/_colors.bash"
 source "$SOURCE_DIR/_commons.bash"
@@ -153,7 +156,7 @@ function check_repo() {
     local others
     others=$(git --git-dir="$git_dir" worktree list --porcelain | grep '^worktree ' | grep -vxF "worktree $main_wt" || true)
     if [ -n "$others" ]; then
-        echo "$others" | sed 's/^worktree /    /'
+        echo "${others//worktree /    }"
         echo
         x_fail "Secondary worktrees found. Remove them (git worktree remove) and recreate them after the upgrade"
     fi
@@ -225,7 +228,9 @@ function build_new_repo() {
     git --git-dir="$new_dir" symbolic-ref HEAD "refs/heads/$branch"
 
     local opts=(--signed-tags=strip --reencode=no)
-    if git fast-export -h 2>&1 | grep -q -- '--signed-commits'; then
+    local fast_export_help
+    fast_export_help=$(git fast-export -h 2>&1 || true)
+    if grep -q -- '--signed-commits' <<< "$fast_export_help"; then
         opts+=(--signed-commits=strip)
     fi
 
@@ -236,17 +241,15 @@ function build_new_repo() {
 
     x_print_info "Verifying..."
     local old_n new_n what
-    for what in "rev-list --count --branches --tags" \
-                "for-each-ref refs/heads" \
-                "for-each-ref refs/tags"; do
+    for what in rev-list refs/heads refs/tags; do
         case "$what" in
-            rev-list*)
-                old_n=$(git --git-dir="$git_dir" $what)
-                new_n=$(git --git-dir="$new_dir" $what)
+            rev-list)
+                old_n=$(git --git-dir="$git_dir" rev-list --count --branches --tags)
+                new_n=$(git --git-dir="$new_dir" rev-list --count --branches --tags)
                 ;;
             *)
-                old_n=$(git --git-dir="$git_dir" $what | wc -l)
-                new_n=$(git --git-dir="$new_dir" $what | wc -l)
+                old_n=$(git --git-dir="$git_dir" for-each-ref "$what" | wc -l)
+                new_n=$(git --git-dir="$new_dir" for-each-ref "$what" | wc -l)
                 ;;
         esac
         if [ "$old_n" != "$new_n" ]; then

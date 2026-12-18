@@ -56,7 +56,6 @@ function extract_attachments() {
     local line
     local rawname
     local ext
-    local base
     local count
     local name
 
@@ -86,7 +85,6 @@ function extract_attachments() {
             fi
 
             # If the name already exists, append (1), (2), ...
-            base="$filename"
             count="${name_count[$filename]}"
             if [ -n "$count" ]; then
                 count=$((count + 1))

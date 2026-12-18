@@ -4,6 +4,9 @@
 # Configuration
 # ------------------------------------------------------------------------------
 
+# These settings are consumed by scripts that source this library.
+# shellcheck disable=SC2034
+
 if ! declare -F x_fail >/dev/null; then
     source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)/_commons.bash"
 fi

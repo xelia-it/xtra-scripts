@@ -64,7 +64,7 @@ function change_project_dir() {
     local project_path
     local relative_path
     for project_path in "${project_candidates[@]}"; do
-        relative_path="${project_path#$projects_folder}"
+        relative_path="${project_path#"$projects_folder"}"
         relative_path="${relative_path#/}"
         relative_path="${relative_path%/}"
 
