@@ -20,9 +20,6 @@
 
 set -eo pipefail
 
-# Colors and icons are initialized by sourced helper libraries.
-# shellcheck disable=SC2154
-
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 source "$SOURCE_DIR/_colors.bash"
 source "$SOURCE_DIR/_commons.bash"
@@ -124,6 +121,7 @@ function cleanup_on_exit() {
 trap cleanup_on_exit EXIT
 
 # Locate the repo, and make sure we start from the main worktree.
+# shellcheck disable=SC2154
 function check_repo() {
     cd "$project_folder" || x_fail "Folder not found: $project_folder"
 
@@ -180,6 +178,7 @@ function check_repo() {
 }
 
 # Submodules cannot survive: gitlinks reference SHA-1 commits.
+# shellcheck disable=SC2154
 function check_submodules() {
     local count
     count=$(git --git-dir="$git_dir" log --branches --tags --raw --no-abbrev --no-renames -m \

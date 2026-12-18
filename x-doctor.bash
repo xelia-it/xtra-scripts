@@ -11,9 +11,6 @@
 
 set -e
 
-# Colors and settings are initialized by sourced helper libraries.
-# shellcheck disable=SC2154
-
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 source "$SOURCE_DIR/_colors.bash"
 source "$SOURCE_DIR/_commons.bash"
@@ -53,6 +50,7 @@ function usage() {
     echo "  -h | -? | --help  - shows this help screen"
 }
 
+# shellcheck disable=SC2154
 function show_package_info() {
     local xelia_scripts_folder
     xelia_scripts_folder=$(x_script_folder)
@@ -67,6 +65,7 @@ function show_package_info() {
     echo
 }
 
+# shellcheck disable=SC2154
 function show_user_folders() {
     x_print_subtitle "User folders:"
     printf '%s\n' "   Config:        ${color_white}${x_conf_folder_config}${color_reset}"
@@ -76,6 +75,7 @@ function show_user_folders() {
     echo
 }
 
+# shellcheck disable=SC2154
 function show_projects_info() {
     local projects_folder
     projects_folder=$(x_read_config "projects_folder" "$HOME/Projects/")
@@ -88,6 +88,7 @@ function show_projects_info() {
 #
 # Print FOUND/MISSING status for $tool, with an optional trailing note.
 #
+# shellcheck disable=SC2154
 function print_tool_status() {
     local tool="$1" extra="${2:-}" color icon status
     if command -v "$tool" > /dev/null 2>&1; then

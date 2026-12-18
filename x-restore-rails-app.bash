@@ -46,6 +46,7 @@ function usage() {
     echo "password is asked interactively."
 }
 
+# shellcheck disable=SC2154
 function print_settings() {
     printf '%s\n' "Folders:"
     printf '%s\n' "  Rails:    ${color_white}${rails_folder}${color_reset}"

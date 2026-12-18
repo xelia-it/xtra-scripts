@@ -12,9 +12,6 @@
 
 set -e
 
-# Colors and icons are initialized by sourced helper libraries.
-# shellcheck disable=SC2154
-
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd -P)"
 source "$SOURCE_DIR/_colors.bash"
 source "$SOURCE_DIR/_commons.bash"
@@ -67,6 +64,7 @@ function check_clean_working_tree() {
     fi
 }
 
+# shellcheck disable=SC2154
 function get_last_git_version() {
     # Check git version
     local git_describe
@@ -115,6 +113,7 @@ function check_version_to_update() {
     fi
 }
 
+# shellcheck disable=SC2154
 function calculate_new_tags() {
     debug_message "Git short version: $color_bright_white$git_short_version$color_reset"
     debug_message "Is first version?: $color_bright_white$is_first_version$color_reset"
